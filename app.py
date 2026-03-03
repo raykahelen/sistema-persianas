@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import streamlit.components.v1 as components
 
 # Configuração da página
 st.set_page_config(page_title="Sistema de Corte - Persianas", layout="wide")
@@ -48,12 +49,17 @@ if len(st.session_state['pedidos']) > 0:
     st.divider()
 
     if st.button("🚀 GERAR MAPA DE CORTE E OP"):
+        
+        # --- CABEÇALHO OFICIAL DA OP ---
+        st.markdown("<h2 style='text-align: center;'>📄 ORDEM DE PRODUÇÃO (OP)</h2>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align: center;'><b>Representante:</b> Thayla Galvão Vilela | <b>Rua</b> Eloi Pereira Lemos, 34<br><b>Garantia:</b> 24 meses | <b>Validade da Proposta:</b> 60 dias</p>", unsafe_allow_html=True)
+        st.divider()
+
         # --- REGRAS DA FÁBRICA ---
         acresc_larg_tecido = 0.04
         acresc_alt_tecido = 0.20
         
         relatorio = []
-        st.subheader("📊 Ordem de Produção (OP)")
         
         for p in st.session_state['pedidos']:
             larg_tecido = p["Largura"] + acresc_larg_tecido
@@ -70,6 +76,7 @@ if len(st.session_state['pedidos']) > 0:
                 "Corte BASE": f'{comp_base:.2f}m'
             })
         
+        st.subheader("📊 Medidas de Corte")
         st.table(pd.DataFrame(relatorio))
         
         # --- MAPA DE CORTE ---
@@ -109,7 +116,6 @@ if len(st.session_state['pedidos']) > 0:
             if alt_corte > altura_da_linha:
                 altura_da_linha = alt_corte
                 
-        # Calcula o total consumido do rolo
         comprimento_total_usado = posicao_y + altura_da_linha
         estoque_restante = estoque_inicial - comprimento_total_usado
 
@@ -132,6 +138,24 @@ if len(st.session_state['pedidos']) > 0:
             col3.error(f"Faltam {abs(estoque_restante):.2f} m de tecido!")
         else:
             col3.metric("Saldo em Estoque", f"{estoque_restante:.2f} m")
+
+        # --- BOTÃO MÁGICO DE IMPRIMIR / PDF ---
+        st.divider()
+        components.html(
+            """
+            <script>
+            function imprimir() {
+                window.parent.print();
+            }
+            </script>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="imprimir()" style="padding: 15px 30px; background-color: #2E86C1; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+                    🖨️ IMPRIMIR / SALVAR COMO PDF
+                </button>
+            </div>
+            """,
+            height=80
+        )
 
 else:
     st.info("👈 Adicione os pedidos na barra lateral esquerda para começar.")
