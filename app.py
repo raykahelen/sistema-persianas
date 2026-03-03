@@ -7,12 +7,17 @@ import matplotlib.patches as patches
 st.set_page_config(page_title="Sistema de Corte - Persianas", layout="wide")
 st.title("✂️ Sistema de Otimização e OP - Persianas Rolô")
 
-# Inicializa a lista de pedidos na memória do aplicativo
+# Inicializa a lista de pedidos
 if 'pedidos' not in st.session_state:
     st.session_state['pedidos'] = []
 
 # --- BARRA LATERAL PARA ENTRADA DE DADOS ---
-st.sidebar.header("Novo Pedido")
+st.sidebar.header("📦 Estoque Atual")
+estoque_inicial = st.sidebar.number_input("Tamanho do Rolo na Fábrica (m)", min_value=1.0, value=100.0, step=1.0)
+
+st.sidebar.divider()
+
+st.sidebar.header("📝 Novo Pedido")
 cliente = st.sidebar.text_input("Nome do Cliente")
 ambiente = st.sidebar.text_input("Ambiente (ex: Sala)")
 largura = st.sidebar.number_input("Largura do Cliente (m)", min_value=0.1, step=0.01, format="%.2f")
@@ -73,7 +78,6 @@ if len(st.session_state['pedidos']) > 0:
         largura_rolo = 6.00
         comprimento_exibido = 4.00 
         
-        # Fundo do Rolo
         rolo = patches.Rectangle((0, 0), largura_rolo, comprimento_exibido, edgecolor='black', facecolor='lightgray')
         ax.add_patch(rolo)
         
@@ -105,6 +109,10 @@ if len(st.session_state['pedidos']) > 0:
             if alt_corte > altura_da_linha:
                 altura_da_linha = alt_corte
                 
+        # Calcula o total consumido do rolo
+        comprimento_total_usado = posicao_y + altura_da_linha
+        estoque_restante = estoque_inicial - comprimento_total_usado
+
         plt.xlim(-0.5, 6.5)
         plt.ylim(-0.5, comprimento_exibido + 0.5)
         plt.xlabel('Largura do Rolo (6 metros)')
@@ -112,5 +120,18 @@ if len(st.session_state['pedidos']) > 0:
         plt.grid(True, linestyle='--', alpha=0.5)
         
         st.pyplot(fig)
+
+        # --- GESTÃO DE ESTOQUE ---
+        st.divider()
+        st.subheader("📦 Relatório de Estoque do Rolo")
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Estoque Inicial", f"{estoque_inicial:.2f} m")
+        col2.metric("Metragem Consumida", f"{comprimento_total_usado:.2f} m", delta=f"-{comprimento_total_usado:.2f} m", delta_color="inverse")
+        
+        if estoque_restante < 0:
+            col3.error(f"Faltam {abs(estoque_restante):.2f} m de tecido!")
+        else:
+            col3.metric("Saldo em Estoque", f"{estoque_restante:.2f} m")
+
 else:
     st.info("👈 Adicione os pedidos na barra lateral esquerda para começar.")
