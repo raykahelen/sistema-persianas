@@ -6,7 +6,40 @@ import streamlit.components.v1 as components
 
 # Configuração da página
 st.set_page_config(page_title="Sistema de Corte - Persianas", layout="wide")
-st.title("✂️ Sistema de Otimização e OP - Persianas Rolô")
+
+# --- MÁGICA DO CSS PARA IMPRESSÃO EM 1 FOLHA ---
+st.markdown("""
+    <style>
+    @media print {
+        /* Esconde a barra lateral, o cabeçalho do site e os botões na hora de imprimir */
+        [data-testid="stSidebar"] {display: none !important;}
+        header {display: none !important;}
+        button {display: none !important;}
+        .stAlert {display: none !important;} /* Esconde a caixa azul de aviso */
+        
+        /* Tira as margens gigantes do Streamlit para caber tudo */
+        .block-container {
+            padding-top: 0cm !important;
+            padding-bottom: 0cm !important;
+            padding-left: 0.5cm !important;
+            padding-right: 0.5cm !important;
+            max-width: 100% !important;
+        }
+        
+        /* Diminui um pouco a fonte das tabelas para economizar espaço */
+        table {font-size: 12px !important;}
+        h2 {font-size: 18px !important; margin-top: 0px !important; margin-bottom: 5px !important;}
+        h3 {font-size: 14px !important; margin-bottom: 5px !important;}
+        p {font-size: 12px !important; margin-bottom: 5px !important;}
+        
+        /* Evita que um item seja cortado no meio (metade numa folha, metade na outra) */
+        table, img, div.element-container {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+    }
+    </style>
+""", unsafe_allow_html=True)
 
 # Inicializa a lista de pedidos
 if 'pedidos' not in st.session_state:
@@ -52,7 +85,7 @@ if len(st.session_state['pedidos']) > 0:
         
         # --- CABEÇALHO OFICIAL DA OP ---
         st.markdown("<h2 style='text-align: center;'>📄 ORDEM DE PRODUÇÃO (OP)</h2>", unsafe_allow_html=True)
-        st.markdown("<p style='text-align: center;'><b>Representante:</b> Thayla Galvão Vilela | <b>Rua</b> Eloi Pereira Lemos, 34<br><b>Garantia:</b> 24 meses | <b>Validade da Proposta:</b> 60 dias</p>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align: center;'><b>Representante:</b> Thayla Galvão Vilela | <b>CNPJ:</b> 40.970.036/0001-12 | <b>Endereço:</b> Rua Eloi Pereira Lemos, 34<br><b>Garantia:</b> 24 meses | <b>Validade da OP:</b> 60 dias</p>", unsafe_allow_html=True)
         st.divider()
 
         # --- REGRAS DA FÁBRICA ---
@@ -70,7 +103,7 @@ if len(st.session_state['pedidos']) > 0:
             relatorio.append({
                 "Cliente": p["Cliente"],
                 "Ambiente": p["Ambiente"],
-                "Medida Original": f'{p["Largura"]:.2f} x {p["Altura"]:.2f}',
+                "Medida Cliente": f'{p["Largura"]:.2f} x {p["Altura"]:.2f}',
                 "Corte TECIDO": f'{larg_tecido:.2f}m x {alt_tecido:.2f}m',
                 "Corte TUBO": f'{comp_tubo:.2f}m',
                 "Corte BASE": f'{comp_base:.2f}m'
@@ -81,7 +114,8 @@ if len(st.session_state['pedidos']) > 0:
         
         # --- MAPA DE CORTE ---
         st.subheader("🗺️ Mapa de Corte Inteligente (Rolo de 6m)")
-        fig, ax = plt.subplots(figsize=(12, 6))
+        # Reduzi de 12x6 para 10x4.5 para caber melhor na folha A4
+        fig, ax = plt.subplots(figsize=(10, 4.5))
         largura_rolo = 6.00
         comprimento_exibido = 4.00 
         
@@ -140,7 +174,6 @@ if len(st.session_state['pedidos']) > 0:
             col3.metric("Saldo em Estoque", f"{estoque_restante:.2f} m")
 
         # --- BOTÃO MÁGICO DE IMPRIMIR / PDF ---
-        st.divider()
         components.html(
             """
             <script>
@@ -148,13 +181,13 @@ if len(st.session_state['pedidos']) > 0:
                 window.parent.print();
             }
             </script>
-            <div style="text-align: center; margin-top: 20px;">
-                <button onclick="imprimir()" style="padding: 15px 30px; background-color: #2E86C1; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
-                    🖨️ IMPRIMIR / SALVAR COMO PDF
+            <div style="text-align: center; margin-top: 10px;">
+                <button onclick="imprimir()" style="padding: 12px 25px; background-color: #2E86C1; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+                    🖨️ IMPRIMIR OP EM 1 FOLHA
                 </button>
             </div>
             """,
-            height=80
+            height=60
         )
 
 else:
